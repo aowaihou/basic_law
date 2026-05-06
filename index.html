@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>憲法 基本法 國家安全法</title>
+    <style>
+        :root {
+            --bg: #f0f4f8;
+            --card-bg: #ffffff;
+            --primary: #1a3a5c;
+            --accent: #c8a45c;
+            --gold: #d4a853;
+            --correct: #2e7d32;
+            --wrong: #c62828;
+            --text: #2c3e50;
+            --text-light: #5a6c7d;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+            --radius: 20px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Noto Sans TC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(160deg, #e8ecf1 0%, #d5dde5 30%, #e2e7ef 60%, #f0f3f6 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* 背景装饰 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -180px;
+            right: -180px;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(200, 164, 92, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -150px;
+            left: -150px;
+            width: 450px;
+            height: 450px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(26, 58, 92, 0.06) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 700px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 顶部标题栏 */
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .header .icon-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+        .header .emblem {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #c8a45c, #dbb866);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(200, 164, 92, 0.35);
+        }
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: 0.03em;
+        }
+        .header .subtitle {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            letter-spacing: 0.06em;
+        }
+
+        /* 分数进度条 */
+        .status-bar {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+            padding: 0 4px;
+        }
+        .status-item {
+            flex: 1;
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 14px 18px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text);
+            transition: var(--transition);
+        }
+        .status-item .icon-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .status-item.score .icon-dot {
+            background: #f4c542;
+        }
+        .status-item.progress .icon-dot {
+            background: #5b9bd5;
+        }
+        .status-value {
+            margin-left: auto;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* 进度条 */
+        .progress-bar-wrap {
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 12px;
+            height: 8px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.06);
+        }
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 12px;
+            background: linear-gradient(90deg, #c8a45c, #dbb866, #e8c97a);
+            transition: width 0.5s ease;
+            box-shadow: 0 1px 4px rgba(200, 164, 92, 0.4);
+        }
+
+        /* 题目卡片 */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 32px 28px 28px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        .card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #1a3a5c, #c8a45c, #1a3a5c);
+            border-radius: 20px 20px 0 0;
+        }
+        .question-number {
+            display: inline-block;
+            background: #f7f9fb;
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 6px 14px;
+            border-radius: 20px;
+            margin-bottom: 18px;
+            letter-spacing: 0.04em;
+            border: 1px solid #e8ecf1;
+        }
+        .question-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text);
+            line-height: 1.6;
+            margin-bottom: 24px;
+            min-height: 50px;
+        }
+
+        /* 选项 */
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+        .option-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px 18px;
+            border-radius: 14px;
+            border: 2px solid #e8ecf1;
+            background: #fafbfc;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text);
+            transition: all 0.22s ease;
+            text-align: left;
+            position: relative;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            outline: none;
+        }
+        .option-btn:hover {
+            border-color: #c8a45c;
+            background: #fefdf9;
+            transform: translateX(2px);
+            box-shadow: 0 3px 12px rgba(200, 164, 92, 0.12);
+        }
+        .option-btn:active {
+            transform: scale(0.985);
+            transition: transform 0.1s ease;
+        }
+        .option-letter {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #e8ecf1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+            transition: var(--transition);
+            color: #5a6c7d;
+        }
+        .option-btn.correct {
+            border-color: #4caf50 !important;
+            background: #e8f5e9 !important;
+            animation: pulse-correct 0.5s ease;
+        }
+        .option-btn.correct .option-letter {
+            background: #4caf50;
+            color: #fff;
+        }
+        .option-btn.wrong {
+            border-color: #ef5350 !important;
+            background: #ffebee !important;
+            animation: shake 0.5s ease;
+        }
+        .option-btn.wrong .option-letter {
+            background: #ef5350;
+            color: #fff;
+        }
+        .option-btn.show-correct {
+            border-color: #4caf50 !important;
+            background: #e8f5e9 !important;
+        }
+        .option-btn.show-correct .option-letter {
+            background: #4caf50;
+            color: #fff;
+        }
+        .option-btn.disabled {
+            pointer-events: none;
+            opacity: 0.85;
+        }
+        .option-btn.disabled:not(.correct):not(.wrong):not(.show-correct) {
+            opacity: 0.6;
+        }
+
+        @keyframes pulse-correct {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.02);
+            }
+        }
+        @keyframes shake {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            20% {
+                transform: translateX(-6px);
+            }
+            40% {
+                transform: translateX(6px);
+            }
+            60% {
+                transform: translateX(-4px);
+            }
+            80% {
+                transform: translateX(4px);
+            }
+        }
+
+        /* 反馈区 */
+        .feedback {
+            margin-top: 18px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: none;
+            text-align: center;
+            letter-spacing: 0.03em;
+        }
+        .feedback.show {
+            display: block;
+            animation: fadeInUp 0.3s ease;
+        }
+        .feedback.correct-fb {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        .feedback.wrong-fb {
+            background: #ffebee;
+            color: #c62828;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 下一题按钮 */
+        .next-btn {
+            display: none;
+            margin-top: 16px;
+            width: 100%;
+            padding: 14px;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(135deg, #1a3a5c, #234a72);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 0.05em;
+            transition: var(--transition);
+            box-shadow: 0 4px 16px rgba(26, 58, 92, 0.3);
+        }
+        .next-btn:hover {
+            background: linear-gradient(135deg, #234a72, #2c5a8a);
+            box-shadow: 0 6px 22px rgba(26, 58, 92, 0.4);
+            transform: translateY(-2px);
+        }
+        .next-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* 结果页面 */
+        .result-card {
+            text-align: center;
+            padding: 40px 28px;
+        }
+        .result-icon {
+            font-size: 80px;
+            margin-bottom: 16px;
+            animation: bounceIn 0.6s ease;
+        }
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0.3);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.08);
+            }
+            70% {
+                transform: scale(0.95);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        .result-score {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #c8a45c, #dbb866);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+        .result-msg {
+            font-size: 1.1rem;
+            color: var(--text-light);
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+        .restart-btn {
+            padding: 14px 36px;
+            border-radius: 30px;
+            border: none;
+            background: linear-gradient(135deg, #c8a45c, #d4b060);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 0.05em;
+            box-shadow: 0 6px 20px rgba(200, 164, 92, 0.35);
+            transition: var(--transition);
+        }
+        .restart-btn:hover {
+            box-shadow: 0 8px 26px rgba(200, 164, 92, 0.5);
+            transform: translateY(-2px);
+        }
+        .restart-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* 响应式 */
+        @media (max-width: 500px) {
+            .card {
+                padding: 22px 16px 18px;
+                border-radius: 16px;
+            }
+            .card::after {
+                height: 4px;
+                border-radius: 16px 16px 0 0;
+            }
+            .question-title {
+                font-size: 1.05rem;
+            }
+            .option-btn {
+                padding: 13px 14px;
+                font-size: 0.9rem;
+                gap: 8px;
+            }
+            .option-letter {
+                width: 28px;
+                height: 28px;
+                font-size: 0.8rem;
+            }
+            .header h1 {
+                font-size: 1.4rem;
+            }
+            .status-bar {
+                flex-direction: column;
+                gap: 8px;
+            }
+            .result-score {
+                font-size: 2.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- 头部 -->
+        <div class="header">
+            <div class="icon-row">
+                <div class="emblem">⚖️</div>
+                <h1>宪法·基本法·國家安全法</h1>
+            </div>
+            <p class="subtitle">模擬測試</p>
+        </div>
+
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <div class="status-item score">
+                <span class="icon-dot"></span> 得分
+                <span class="status-value" id="scoreDisplay">0</span>
+            </div>
+            <div class="status-item progress">
+                <span class="icon-dot"></span> 進度
+                <span class="status-value" id="progressDisplay">0 / 30</span>
+            </div>
+        </div>
+
+        <!-- 进度条 -->
+        <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="progressBar" style="width: 0%;"></div>
+        </div>
+
+        <!-- 题目卡片 -->
+        <div class="card" id="cardContainer">
+            <!-- 动态渲染 -->
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ==================== 题库（从PDF提取） ====================
+            const fullQuestionBank = [
+                {"title": "憲法在我國法律體系中的地位被稱為什麼？","option1": "根本大法","option2": "基本法律","option3": "行政法規","option4": "地方性法規","answer": 1},
+  {"title": "關於憲法效力，下列說法正確的是？","option1": "憲法與普通法律效力相同","option2": "所有法律法規的效力都源自憲法授權","option3": "行政法規的效力與憲法同等","option4": "地方性法規效力高於憲法","answer": 2},
+  {"title": "根據憲法優位原則，法的位階由高到低正確的排序是？","option1": "憲法、法律、行政法規、地方性法規","option2": "法律、憲法、行政法規、地方性法規","option3": "憲法、行政法規、法律、地方性法規","option4": "地方性法規、行政法規、法律、憲法","answer": 1},
+  {"title": "我國憲法屬於哪一種形式？","option1": "成文憲法","option2": "不成文憲法","option3": "欽定憲法","option4": "協定憲法","answer": 1},
+  {"title": "依法治國的核心要求是？","option1": "公權力行為須嚴格按照法律規範","option2": "政策優先於法律","option3": "行政機關自由裁量不受限制","option4": "以領導人指示為準","answer": 1},
+  {"title": "我國的國家憲法日是哪一天？","option1": "12月4日","option2": "10月1日","option3": "7月1日","option4": "5月4日","answer": 1},
+  {"title": "憲法修改門檻較高的主要原因是？","option1": "憲法是國家根本法，具有穩定性，牽一髮而動全身","option2": "憲法修改程序複雜","option3": "全國人大每年只開一次會","option4": "為了限制人大權力","answer": 1},
+  {"title": "新中國成立初期，發揮臨時憲法功能的是？","option1": "《共同綱領》","option2": "《五四憲法》","option3": "《八二憲法》","option4": "《中華民國憲法》","answer": 1},
+  {"title": "中華人民共和國的第一部憲法是？","option1": "《共同綱領》","option2": "《五四憲法》","option3": "《七五憲法》","option4": "《八二憲法》","answer": 2},
+  {"title": "《五四憲法》的性質是？","option1": "新民主主義性質","option2": "社會主義性質","option3": "資本主義性質","option4": "封建性質","answer": 2},
+  {"title": "制定《五四憲法》的主體是？","option1": "中國共產黨","option2": "全國人民代表大會","option3": "人民","option4": "國務院","answer": 3},
+  {"title": "《五四憲法》制定的背景是？","option1": "社會主義改造基本完成","option2": "改革開放","option3": "新民主主義革命勝利","option4": "抗日戰爭勝利","answer": 1},
+  {"title": "我國現行憲法是哪一部？","option1": "《五四憲法》","option2": "《七五憲法》","option3": "《七八憲法》","option4": "《八二憲法》","answer": 4},
+  {"title": "有權修改憲法的機關是？","option1": "全國人民代表大會常務委員會","option2": "國務院","option3": "全國人民代表大會","option4": "最高人民法院","answer": 3},
+  {"title": "憲法修改的提案主體包括？","option1": "全國人大常委會或五分之一以上的全國人大代表","option2": "國務院或中央軍委","option3": "國家主席","option4": "最高人民法院","answer": 1},
+  {"title": "憲法修改需經全國人民代表大會全體代表的多少比例通過？","option1": "過半數","option2": "三分之二以上多數","option3": "四分之三多數","option4": "全體一致","answer": 2},
+  {"title": "現行憲法修改的背景主要是？","option1": "社會主義改造完成","option2": "社會主義現代化建設（改革開放）","option3": "文化大革命結束","option4": "抗日戰爭勝利","answer": 2},
+  {"title": "有權解釋憲法的機關是？","option1": "全國人民代表大會","option2": "全國人民代表大會常務委員會","option3": "最高人民法院","option4": "國務院","answer": 2},
+  {"title": "憲法解釋的基本特徵是？","option1": "直接修改憲法文本","option2": "不修改文本，僅對條文涵義作出說明","option3": "制定新憲法","option4": "廢止憲法條文","answer": 2},
+  {"title": "我國的根本制度是？","option1": "社會主義制度","option2": "資本主義制度","option3": "封建制度","option4": "奴隸制度","answer": 1},
+  {"title": "我國的根本任務是？","option1": "實現共產主義","option2": "社會主義現代化建設","option3": "消除貧困","option4": "發展軍事力量","answer": 2},
+  {"title": "中國特色社會主義的本質特徵是？","option1": "人民代表大會制度","option2": "中國共產黨的領導","option3": "社會主義市場經濟","option4": "按勞分配","answer": 2},
+  {"title": "下列哪一項不屬於社會主義制度的三大要素？","option1": "公有制為基礎，多種所有制共存","option2": "按勞分配為主，其他分配方式共存","option3": "計劃經濟為主，市場為輔","option4": "社會主義市場經濟","answer": 3},
+  {"title": "我國公有制經濟包括？","option1": "個體經濟和私營經濟","option2": "國有經濟和集體經濟","option3": "外商投資經濟","option4": "港澳臺投資經濟","answer": 2},
+  {"title": "按勞分配的前提是？","option1": "多種所有制經濟","option2": "生產資料公有制","option3": "市場經濟","option4": "按需分配","answer": 2},
+  {"title": "社會主義市場經濟最關鍵的特徵是？","option1": "完全由市場配置資源","option2": "完全由計劃配置資源","option3": "通過計劃和市場兩種手段配置資源","option4": "取消宏觀調控","answer": 3},
+  {"title": "我國基本經濟制度規範的兩大方面是？","option1": "所有制和分配制","option2": "生產和消費","option3": "工業和農業","option4": "進口和出口","answer": 1},
+  {"title": "我國目前處於什麼階段？","option1": "社會主義高級階段","option2": "社會主義初級階段","option3": "共產主義初級階段","option4": "資本主義階段","answer": 2},
+  {"title": "中華人民共和國的一切權力屬於？","option1": "全國人民代表大會","option2": "中國共產黨","option3": "人民","option4": "國務院","answer": 3},
+  {"title": "縣級和鄉級人民代表大會代表通過什麼方式產生？","option1": "間接選舉","option2": "直接選舉","option3": "協商產生","option4": "上級任命","answer": 2},
+  {"title": "設區的市級、省級、全國人民代表大會代表通過什麼方式產生？","option1": "直接選舉","option2": "間接選舉","option3": "公民投票","option4": "行政任命","answer": 2},
+  {"title": "人大代表必須接受誰的監督？","option1": "上級人大","option2": "人民","option3": "同級黨委","option4": "法院","answer": 2},
+  {"title": "《中國憲法》主要的法律主體是？","option1": "國家機關","option2": "中國公民","option3": "外國人","option4": "企事業單位","answer": 2},
+  {"title": "法律關係的本質是？","option1": "統治與被統治關係","option2": "權利與義務的關係","option3": "剝削與被剝削關係","option4": "領導與被領導關係","answer": 2},
+  {"title": "下列哪項權利是其他基本權利的基礎？","option1": "選舉權","option2": "平等權","option3": "人身自由","option4": "言論自由","answer": 2},
+  {"title": "以「自由」結尾的基本權利通常是基於什麼身份？","option1": "公民身份","option2": "自然人身份","option3": "人民身份","option4": "政治身份","answer": 2},
+  {"title": "公民的基本義務不包括對哪一方面的義務？","option1": "國家","option2": "社會","option3": "家庭","option4": "國際組織","answer": 4},
+  {"title": "下列哪項不屬於我國基本政治制度？","option1": "中國共產黨領導的多黨合作和政治協商制度","option2": "人民代表大會制度","option3": "民族區域自治制度","option4": "基層群眾自治制度","answer": 2},
+  {"title": "我國的國家結構形式是？","option1": "聯邦制","option2": "邦聯制","option3": "單一制","option4": "複合制","answer": 3},
+  {"title": "單一制下中央與地方關係主要是？","option1": "分權制衡","option2": "獨立自主","option3": "統一領導的關係","option4": "互不統屬","answer": 3},
+  {"title": "民族區域自治制度是針對什麼設計的？","option1": "漢族","option2": "少數民族","option3": "外來移民","option4": "特別行政區居民","answer": 2},
+  {"title": "基層群眾自治制度中，居民（村民）委員會成員如何產生？","option1": "上級政府委任","option2": "居民（村民）選舉","option3": "人大任命","option4": "政黨推薦","answer": 2},
+  {"title": "我國的根本政治制度是？","option1": "多黨合作和政治協商制度","option2": "人民代表大會制","option3": "民族區域自治制度","option4": "基層群眾自治制度","answer": 2},
+  {"title": "「兩會」是指？","option1": "全國人民代表大會和國務院全體會議","option2": "全國人民代表大會和中國人民政治協商會議全國委員會","option3": "中共中央全會和全國人大會議","option4": "最高人民檢察院和最高人民法院會議","answer": 2},
+  {"title": "所有國家機關都由什麼產生？","option1": "國務院","option2": "人民代表大會","option3": "中國共產黨","option4": "中央軍事委員會","answer": 2},
+  {"title": "在我國政黨制度中，共產黨是執政黨，其他政黨是？","option1": "在野黨","option2": "反對黨","option3": "參政黨","option4": "地下黨","answer": 3},
+  {"title": "國家機構實行的原則是？","option1": "三權分立","option2": "民主集中制","option3": "權力制衡","option4": "聯邦制","answer": 2},
+  {"title": "最高國家權力機關是？","option1": "國務院","option2": "最高人民法院","option3": "全國人民代表大會","option4": "國家主席","answer": 3},
+  {"title": "最高國家立法機關是？","option1": "全國人民代表大會及其常委會","option2": "國務院","option3": "最高人民法院","option4": "國家監察委員會","answer": 1},
+  {"title": "監督憲法實施的機關是？","option1": "國務院","option2": "中央紀律檢查委員會","option3": "全國人民代表大會及其常委會","option4": "最高人民檢察院","answer": 3},
+  {"title": "我國的國家元首是？","option1": "國務院總理","option2": "全國人大委員長","option3": "國家主席","option4": "中央軍委主席","answer": 3},
+  {"title": "最高國家行政機關是？","option1": "國務院（中央人民政府）","option2": "全國人大常委會","option3": "國家監察委員會","option4": "中央軍事委員會","answer": 1},
+  {"title": "最高國家軍事機關是？","option1": "國防部","option2": "中央軍事委員會","option3": "人民武裝警察部隊","option4": "國家安全部","answer": 2},
+  {"title": "最高國家監察機關是？","option1": "中央紀律檢查委員會","option2": "最高人民檢察院","option3": "監察委員會","option4": "審計署","answer": 3},
+  {"title": "最高國家審判機關是？","option1": "最高人民檢察院","option2": "最高人民法院","option3": "司法部","option4": "公安部","answer": 2},
+  {"title": "最高國家檢察機關是？","option1": "最高人民法院","option2": "監察委員會","option3": "最高人民檢察院","option4": "司法部","answer": 3},
+  {"title": "我國的國家象徵不包括？","option1": "國旗","option2": "國歌","option3": "國花","option4": "首都","answer": 3},
+  {"title": "國旗中大五角星象徵什麼？","option1": "工人階級","option2": "中國共產黨","option3": "農民階級","option4": "民族資產階級","answer": 2},
+  {"title": "國旗中四顆小五角星代表的不包括哪個階級？","option1": "工人階級","option2": "農民階級","option3": "知識分子","option4": "民族資產階級","answer": 3},
+  {"title": "國徽的圖案主要包含？","option1": "五星照耀天安門，周圍是穀穗和齒輪","option2": "天安門和國旗","option3": "長城和五星","option4": "黨徽和齒輪","answer": 1},
+  {"title": "我國的國歌是？","option1": "《東方紅》","option2": "《義勇軍進行曲》","option3": "《國際歌》","option4": "《歌唱祖國》","answer": 2},
+  {"title": "我國的首都在？","option1": "上海","option2": "南京","option3": "北京","option4": "西安","answer": 3},
+  {"title": "澳門特別行政區的憲制基礎由什麼構成？","option1": "《憲法》與《澳門基本法》","option2": "僅《澳門基本法》","option3": "《中葡聯合聲明》","option4": "《國際法》","answer": 1},
+  {"title": "特別行政區設立的立法依據是？","option1": "《澳門基本法》","option2": "《中葡聯合聲明》","option3": "《憲法》第31條","option4": "全國人大決議","answer": 3},
+  {"title": "《澳門基本法》制定的立法依據是？","option1": "《中葡聯合聲明》","option2": "《憲法》第31條授權","option3": "澳門特區籌備委員會決議","option4": "全國人大常委會決定","answer": 2},
+  {"title": "憲法在澳門特別行政區的效力如何？","option1": "僅部分條文有效","option2": "效力及於整個特區","option3": "無效力","option4": "須經轉化才有效","answer": 2},
+  {"title": "《澳門基本法》的位階是？","option1": "與憲法同等","option2": "國家性法律，低於憲法，高於澳門其他法律","option3": "等同於澳門本地法律","option4": "屬於國際條約","answer": 2},
+  {"title": "《澳門基本法》由哪個機關制定？","option1": "澳門特別行政區立法會","option2": "國務院","option3": "全國人民代表大會","option4": "全國人大常委會","answer": 3},
+  {"title": "全國性法律在澳門特區實施的機制是？","option1": "自動在澳門生效","option2": "由澳門行政長官決定實施","option3": "須列於《基本法》附件三，由特區公佈或立法實施","option4": "由國務院命令實施","answer": 3},
+  {"title": "「一國兩制」構想是由誰提出的？","option1": "毛澤東","option2": "周恩來","option3": "鄧小平","option4": "江澤民","answer": 3},
+  {"title": "「一國兩制」構想最初是為解決什麼問題而提出的？","option1": "香港問題","option2": "澳門問題","option3": "台灣問題","option4": "西藏問題","answer": 3},
+  {"title": "「一國兩制」實施的「兩化」是指？","option1": "制度化和法律化","option2": "民主化和市場化","option3": "國際化和現代化","option4": "自由化和私有化","answer": 1},
+  {"title": "新中國成立後，政府對澳門地位的立場是？","option1": "承認澳門為葡萄牙殖民地","option2": "澳門是中國的領土，不是殖民地","option3": "暫不表態","option4": "承認葡萄牙主權","answer": 2},
+  {"title": "中葡建交是在哪一年？","option1": "1971年","option2": "1979年","option3": "1987年","option4": "1993年","answer": 2},
+  {"title": "《中葡聯合聲明》確認中國於何時恢復對澳門行使主權？","option1": "1997年7月1日","option2": "1999年12月20日","option3": "2000年1月1日","option4": "1999年7月1日","answer": 2},
+  {"title": "全國人民代表大會通過《澳門基本法》的時間是？","option1": "1987年4月13日","option2": "1993年3月31日","option3": "1999年12月20日","option4": "1979年2月8日","answer": 2},
+  {"title": "澳門回歸祖國的具體時間是？","option1": "1999年12月19日午時","option2": "1999年12月20日零時","option3": "1999年7月1日零時","option4": "2000年1月1日零時","answer": 2},
+  {"title": "下列哪項不是「一國」原則的國家四要素之一？","option1": "人民守法","option2": "領土完整","option3": "政府有效","option4": "軍隊強大","answer": 4},
+  {"title": "愛國的主觀條件是？","option1": "擁有中國國籍","option2": "在中國居住","option3": "有關宣示效忠國家","option4": "繳納稅款","answer": 3},
+  {"title": "「兩制」原則下，澳門享有的高度自治權不包括？","option1": "行政管理權","option2": "立法權","option3": "外交權","option4": "獨立的司法權和終審權","answer": 3},
+  {"title": "「澳人治澳」是指行政機關和立法機關由誰組成？","option1": "全體澳門居民","option2": "澳門特別行政區永久性居民","option3": "中國公民","option4": "葡萄牙後裔居民","answer": 2},
+  {"title": "原有資本主義制度在澳門保持多少年不變？","option1": "30年","option2": "40年","option3": "50年","option4": "100年","answer": 3},
+  {"title": "澳門特區自行制定維護國家安全的法律是一項什麼責任？","option1": "道德責任","option2": "憲制責任","option3": "國際責任","option4": "民事責任","answer": 2},
+  {"title": "原有資本主義制度的關鍵在於？","option1": "新聞自由","option2": "私有產權制度，特別是回歸前合法土地契約","option3": "低稅政策","option4": "博彩業開放","answer": 2},
+  {"title": "中央與澳門特區關係的基礎是？","option1": "聯邦制","option2": "邦聯制","option3": "單一制","option4": "契約制","answer": 3},
+  {"title": "中央的概念是指？","option1": "中共中央委員會","option2": "國務院及其部委","option3": "憲法列明的最高國家機構的總合","option4": "國家主席","answer": 3},
+  {"title": "澳門特別行政區直轄於？","option1": "全國人民代表大會","option2": "國務院","option3": "中央人民政府","option4": "中共中央","answer": 3},
+  {"title": "中央全面管制權的內容不包括？","option1": "中央領導而直接行使的權力（領導）","option2": "中央授權特區的高度自治權（授權）","option3": "中央對特區自治權運作情況的監督權（監督）","option4": "特區自行制定憲法的權力","answer": 4},
+  {"title": "澳門特別行政區的高度自治權是由誰授予的？","option1": "國務院","option2": "全國人民代表大會","option3": "全國人大常委會","option4": "國家主席","answer": 2},
+  {"title": "澳門高度自治權的特點是？","option1": "固有權力，無限","option2": "非固有，有限度","option3": "等同主權","option4": "不受中央監督","answer": 2},
+  {"title": "澳門特別行政區的政治體制是？","option1": "三權分立制","option2": "行政主導制","option3": "立法主導制","option4": "司法主導制","answer": 2},
+  {"title": "行政長官目前如何產生？","option1": "中央直接任命","option2": "協商產生","option3": "選舉產生，由400人組成的選舉委員會過半同意，再由中央任免","option4": "立法會選舉產生","answer": 3},
+  {"title": "行政長官任期和連任規定是？","option1": "任期四年，可連任兩次","option2": "任期五年，可連任一次","option3": "任期五年，不得連任","option4": "任期四年，可連任一次","answer": 2},
+  {"title": "行政長官的雙重身分是？","option1": "特區首長和立法會主席","option2": "特區首長和政府首長","option3": "政府首長和法院院長","option4": "特區首長和檢察長","answer": 2},
+  {"title": "主要官員及檢察長由誰任免？","option1": "行政長官直接任免","option2": "行政長官提名，中央人民政府任免","option3": "立法會選舉，中央任命","option4": "中央直接任免","answer": 2},
+  {"title": "行政會成員須為？","option1": "全體澳門居民","option2": "永久性居民中的中國公民","option3": "葡萄牙籍人士","option4": "公務員","answer": 2},
+  {"title": "立法會議員的產生方式不包括？","option1": "直接選舉","option2": "間接選舉","option3": "行政長官委任","option4": "考試選拔","answer": 4},
+  {"title": "澳門立法會議員的任期是？","option1": "兩年","option2": "三年","option3": "四年","option4": "五年","answer": 3},
+  {"title": "特區立法會議員選舉採用的投票制度是？","option1": "單一選區制","option2": "複數選區名單比例代表制，改良漢法","option3": "全票制","option4": "委任制","answer": 2},
+  {"title": "澳門的司法機關包括？","option1": "法院和檢察院","option2": "法院和廉政公署","option3": "檢察院和審計署","option4": "廉政公署和審計署","answer": 1},
+  {"title": "廉政公署和審計署獨立工作，對誰負責？","option1": "立法會","option2": "行政長官","option3": "中央人民政府","option4": "法院","answer": 2},
+  {"title": "澳門居民中包含永久與非永久居民，其差別主要體現在？","option1": "納稅義務","option2": "居留權的有無","option3": "教育程度","option4": "語言能力","answer": 2},
+  {"title": "澳門永久居民才享有的政治權利包括？","option1": "言論自由","option2": "選舉權、被選舉權和服務公職","option3": "人身自由","option4": "信仰自由","answer": 2},
+  {"title": "澳門永久居民的身分取得門檻，根據什麼而有所不同？","option1": "在澳門居住的年限","option2": "國籍（中國籍、葡國籍、其他國籍）","option3": "職業類別","option4": "收入水平","answer": 2},
+  {"title": "在澳門境內的其他人依法享有什麼？","option1": "與永久居民完全相同的所有權利","option2": "澳門居民的權利和自由，並須遵守法律義務","option3": "僅有人身自由","option4": "無任何權利","answer": 2},
+  {"title": "下列不屬於政治方面的權利和自由的是？","option1": "言論、新聞、出版自由","option2": "組織和參加工會、罷工","option3": "人身自由不受侵犯","option4": "遊行、示威自由","answer": 3},
+  {"title": "澳門居民的基本義務包括？","option1": "信仰特定宗教","option2": "遵守特區法律","option3": "加入政黨","option4": "服兵役","answer": 2},
+  {"title": "維護國家安全是所有什麼人的義務？","option1": "公務員","option2": "中國人","option3": "澳門居民","option4": "成年人","answer": 2},
+  {"title": "澳門特區財政由哪個部門主責，每年編制財政預算和總帳目？","option1": "金融管理局","option2": "財政局","option3": "經濟局","option4": "審計署","answer": 2},
+  {"title": "獲澳門特區政府授權發行法定貨幣的銀行是？","option1": "中國銀行和匯豐銀行","option2": "大西洋銀行和中國銀行","option3": "中國銀行和工商銀行","option4": "大西洋銀行和匯豐銀行","answer": 2},
+  {"title": "負責澳門教育政策的部門是？","option1": "文化局","option2": "衛生局","option3": "教育及青年發展局","option4": "高等教育局","answer": 3},
+  {"title": "澳門特區參與國際組織活動時，使用的名義是？","option1": "澳門","option2": "中國澳門","option3": "中國","option4": "澳門（中國）","answer": 2},
+  {"title": "以下哪一項不屬於特區政府可簽發的旅行證件？","option1": "特區護照","option2": "旅行證","option3": "往港旅遊證","option4": "外交護照","answer": 4},
+  {"title": "《澳門基本法》的修改權屬於？","option1": "全國人大常委會","option2": "國務院","option3": "全國人民代表大會","option4": "澳門特區立法會","answer": 3},
+  {"title": "《澳門基本法》修改提案權不包括？","option1": "全國人大常委會","option2": "國務院","option3": "澳門特別行政區","option4": "最高人民法院","answer": 4},
+  {"title": "《澳門基本法》的解釋權屬於？","option1": "澳門特區法院","option2": "全國人民代表大會常務委員會","option3": "國務院","option4": "全國人大法律委員會","answer": 2},
+  {"title": "澳門法院在誰的授權下可以解釋《基本法》自治範圍內的條款？","option1": "行政長官","option2": "全國人民代表大會","option3": "全國人大常委會","option4": "立法會","answer": 3},
+  {"title": "國家管轄的範圍包括？","option1": "領地、領海、領空","option2": "領地、領海、網絡空間","option3": "領地、領空、太空","option4": "領地、領海、底土","answer": 1},
+  {"title": "管轄的對象（人民）包含的主觀要素是？","option1": "國籍","option2": "國家認同","option3": "居住地","option4": "文化水平","answer": 2},
+  {"title": "管轄的主體（政府）包含的根本政治制度是？","option1": "三權分立制","option2": "內閣制","option3": "人民代表大會制","option4": "總統制","answer": 3},
+  {"title": "主權的含義包括？","option1": "對內最高權和對外平等權","option2": "僅對內最高權","option3": "僅對外獨立權","option4": "對內平等權和對外最高權","answer": 1},
+  {"title": "影響國家安全內容的外部因素是？","option1": "國家能力","option2": "國際格局","option3": "融入國際社會的程度","option4": "領導人意志","answer": 2},
+  {"title": "影響國家安全內容的內部因素不包括？","option1": "融入國際社會的程度","option2": "國家能力的高低","option3": "國際格局","option4": "以上都包括","answer": 3},
+  {"title": "2014年確立的國家安全指導方針是？","option1": "傳統安全觀","option2": "新安全觀","option3": "總體國家安全觀","option4": "非傳統安全觀","answer": 3},
+  {"title": "2009年澳門針對國家安全制定的法律是？","option1": "《反分裂國家法》","option2": "《國家安全法》","option3": "《維護國家安全法》","option4": "《香港維護國家安全法》","answer": 3},
+  {"title": "《澳門基本法》規定特區自行立法維護國家安全的條款是？","option1": "第1條","option2": "第23條","option3": "第31條","option4": "第44條","answer": 2},
+  {"title": "澳門維護國家安全委員會成立於哪一年？","option1": "2009年","option2": "2018年","option3": "2014年","option4": "2023年","answer": 2},
+  {"title": "澳門特區根據總體國家安全觀完成《維護國家安全法》修法的時間是？","option1": "2009年","option2": "2014年","option3": "2018年","option4": "2023年","answer": 4},
+  {"title": "總體國家安全觀是在哪一年提出的？","option1": "2012年","option2": "2013年","option3": "2014年","option4": "2015年","answer": 3},
+  {"title": "總體國家安全觀五大要素中，以什麼為宗旨？","option1": "政治安全","option2": "經濟安全","option3": "人民安全","option4": "國際安全","answer": 3},
+  {"title": "國家安全的根本是？","option1": "人民安全","option2": "政治安全","option3": "經濟安全","option4": "軍事安全","answer": 2},
+  {"title": "總體國家安全觀五大要素中，以什麼為基礎？","option1": "軍事安全","option2": "政治安全","option3": "經濟安全","option4": "社會安全","answer": 3},
+  {"title": "總體國家安全觀五大要素中，以什麼為保障？","option1": "政治安全","option2": "經濟安全","option3": "軍事科技文化社會安全","option4": "國際安全","answer": 3},
+  {"title": "總體國家安全觀五大要素中，以什麼為依託？","option1": "人民安全","option2": "政治安全","option3": "經濟安全","option4": "國際安全","answer": 4},
+  {"title": "下列哪一項不屬於總體國家安全觀的五對關係？","option1": "發展與安全","option2": "外部與內部","option3": "國土與國民","option4": "人權與主權","answer": 4},
+  {"title": "總體國家安全觀涵蓋的重點領域中包含的新型領域，不包括？","option1": "太空安全","option2": "深海安全","option3": "極地安全","option4": "網絡遊戲安全","answer": 4},
+  {"title": "全民國家安全教育日是哪一天？","option1": "4月15日","option2": "7月1日","option3": "9月30日","option4": "12月4日","answer": 1},
+            ];
+
+            // ==================== 游戏状态 ====================
+            const TOTAL_QUESTIONS = 30; // 每局随机抽取15题
+            let currentQuestions = [];
+            let currentIndex = 0;
+            let score = 0;
+            let answered = false;
+            let totalAnswered = 0;
+
+            // ==================== DOM元素 ====================
+            const cardContainer = document.getElementById('cardContainer');
+            const scoreDisplay = document.getElementById('scoreDisplay');
+            const progressDisplay = document.getElementById('progressDisplay');
+            const progressBar = document.getElementById('progressBar');
+
+            // ==================== 工具函数 ====================
+            function shuffleArray(arr) {
+                const a = [...arr];
+                for (let i = a.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [a[i], a[j]] = [a[j], a[i]];
+                }
+                return a;
+            }
+
+            function updateStatusBar() {
+                scoreDisplay.textContent = score;
+                progressDisplay.textContent = `${totalAnswered} / ${TOTAL_QUESTIONS}`;
+                const pct = totalAnswered / TOTAL_QUESTIONS * 100;
+                progressBar.style.width = pct + '%';
+            }
+
+            // ==================== 渲染题目 ====================
+            function renderQuestion() {
+                if (currentIndex >= TOTAL_QUESTIONS) {
+                    showResult();
+                    return;
+                }
+
+                answered = false;
+                const q = currentQuestions[currentIndex];
+                const questionNum = currentIndex + 1;
+
+                const html = `
+                    <span class="question-number">第 ${questionNum} 题 / 共 ${TOTAL_QUESTIONS} 题</span>
+                    <div class="question-title">${q.title}</div>
+                    <div class="options" id="optionsContainer">
+                        <button class="option-btn" data-index="1">
+                            <span class="option-letter">A</span> ${q.option1}
+                        </button>
+                        <button class="option-btn" data-index="2">
+                            <span class="option-letter">B</span> ${q.option2}
+                        </button>
+                        <button class="option-btn" data-index="3">
+                            <span class="option-letter">C</span> ${q.option3}
+                        </button>
+                        <button class="option-btn" data-index="4">
+                            <span class="option-letter">D</span> ${q.option4}
+                        </button>
+                    </div>
+                    <div class="feedback" id="feedbackArea"></div>
+                    <button class="next-btn" id="nextBtn">下一题 ➤</button>
+                `;
+
+                cardContainer.innerHTML = html;
+                cardContainer.classList.remove('result-card');
+
+                // 绑定选项点击
+                const optionBtns = document.querySelectorAll('.option-btn');
+                optionBtns.forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        if (answered) return;
+                        answered = true;
+                        totalAnswered++;
+                        const selectedIndex = parseInt(this.getAttribute('data-index'));
+                        const correctIndex = q.answer;
+                        const isCorrect = (selectedIndex === correctIndex);
+
+                        // 禁用所有选项
+                        optionBtns.forEach(b => b.classList.add('disabled'));
+
+                        // 高亮正确答案
+                        optionBtns.forEach(b => {
+                            const idx = parseInt(b.getAttribute('data-index'));
+                            if (idx === correctIndex) {
+                                b.classList.add('show-correct');
+                            }
+                        });
+
+                        // 高亮用户选择
+                        if (isCorrect) {
+                            this.classList.add('correct');
+                            score++;
+                        } else {
+                            this.classList.add('wrong');
+                        }
+
+                        // 显示反馈
+                        const fb = document.getElementById('feedbackArea');
+                        fb.className = 'feedback show ' + (isCorrect ? 'correct-fb' : 'wrong-fb');
+                        fb.textContent = isCorrect ?
+                            '✅ 回答正確！' :
+                            '❌ 回答錯誤，正確答案是 ' + ['', 'A', 'B', 'C', 'D'][correctIndex];
+
+                        // 显示下一题按钮
+                        const nextBtn = document.getElementById('nextBtn');
+                        nextBtn.style.display = 'block';
+                        nextBtn.focus();
+
+                        updateStatusBar();
+                    });
+                });
+
+                // 绑定下一题按钮
+                const nextBtn = document.getElementById('nextBtn');
+                nextBtn.style.display = 'none';
+                nextBtn.addEventListener('click', function() {
+                    currentIndex++;
+                    renderQuestion();
+                    // 滚动到卡片顶部
+                    cardContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+
+                updateStatusBar();
+            }
+
+            // ==================== 显示结果 ====================
+            function showResult() {
+                const pct = Math.round(score / TOTAL_QUESTIONS * 100);
+                let icon, msg;
+                if (pct >= 90) {
+                    icon = '🏆';
+                    msg = '太棒了！你對憲法基本法國家安全法知識掌握非常紮實！';
+                } else if (pct >= 70) {
+                    icon = '👏';
+                    msg = '表現不錯！繼續學習，爭取滿分！';
+                } else if (pct >= 50) {
+                    icon = '📖';
+                    msg = '還需努力，建議多複習題庫重點。';
+                } else {
+                    icon = '💪';
+                    msg = '加油！再來一次吧！';
+                }
+
+                const html = `
+                    <div class="result-card">
+                        <div class="result-icon">${icon}</div>
+                        <div class="result-score">${score} / ${TOTAL_QUESTIONS}</div>
+                        <p style="font-size:1.3rem;font-weight:700;color:#1a3a5c;margin-bottom:4px;">正確率 ${pct}%</p>
+                        <p class="result-msg">${msg}</p>
+                        <button class="restart-btn" id="restartBtn">🔄 再來一局</button>
+                    </div>
+                `;
+                cardContainer.innerHTML = html;
+                cardContainer.classList.add('result-card');
+
+                document.getElementById('restartBtn').addEventListener('click', function() {
+                    startNewGame();
+                });
+
+                progressBar.style.width = '100%';
+                progressDisplay.textContent = `${TOTAL_QUESTIONS} / ${TOTAL_QUESTIONS}`;
+            }
+
+            // ==================== 开始新游戏 ====================
+            function startNewGame() {
+                currentQuestions = shuffleArray(fullQuestionBank).slice(0, TOTAL_QUESTIONS);
+                currentIndex = 0;
+                score = 0;
+                answered = false;
+                totalAnswered = 0;
+                updateStatusBar();
+                renderQuestion();
+                cardContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            // ==================== 初始化 ====================
+            startNewGame();
+
+            console.log('⚖️  宪法与基本法知识问答挑战已就绪！');
+            console.log('📚  题库总量：' + fullQuestionBank.length + ' 题');
+            console.log('🎯  每局随机抽取：' + TOTAL_QUESTIONS + ' 题');
+        })();
+    </script>
+</body>
+</html>
